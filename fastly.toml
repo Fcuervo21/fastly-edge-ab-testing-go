@@ -1,0 +1,9 @@
+manifest_version = 3
+name = "edge-ab-testing-go"
+description = "Zero-latency A/B split testing at the edge — Fastly Compute service (Go)"
+authors = ["demo@fastly.com"]
+language = "go"
+
+[scripts]
+  env_vars = ["GOARCH=wasm", "GOOS=wasip1"]
+  build = "go build -o bin/main.wasm ."
