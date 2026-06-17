@@ -18,6 +18,7 @@ func handleRequest(ctx context.Context, w fsthttp.ResponseWriter, r *fsthttp.Req
 	if path == "/favicon.ico" {
 		w.Header().Set("Content-Type", "image/svg+xml")
 		w.Header().Set("Cache-Control", "public, max-age=86400")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.WriteHeader(fsthttp.StatusOK)
 		w.Write([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#ff282d"/><text x="50" y="72" font-size="60" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="700">AB</text></svg>`))
 		return
@@ -25,6 +26,7 @@ func handleRequest(ctx context.Context, w fsthttp.ResponseWriter, r *fsthttp.Req
 
 	if path != "/" {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.WriteHeader(fsthttp.StatusNotFound)
 		w.Write([]byte("Not Found"))
 		return
@@ -73,6 +75,9 @@ func handleRequest(ctx context.Context, w fsthttp.ResponseWriter, r *fsthttp.Req
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "private, no-store")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("X-Frame-Options", "DENY")
+	w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
 	w.Header().Set("X-AB-Bucket", bucket)
 	w.Header().Set("X-AB-Source", source)
 	fsthttp.SetCookie(w.Header(), &fsthttp.Cookie{
@@ -80,6 +85,8 @@ func handleRequest(ctx context.Context, w fsthttp.ResponseWriter, r *fsthttp.Req
 		Value:    bucket,
 		Path:     "/",
 		MaxAge:   86400,
+		HttpOnly: true,
+		Secure:   true,
 		SameSite: fsthttp.SameSiteLaxMode,
 	})
 	w.WriteHeader(fsthttp.StatusOK)
